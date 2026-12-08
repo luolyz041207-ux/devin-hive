@@ -31,6 +31,24 @@ def shell_quote(value):
     return shlex.quote(value)
 
 
+def command_runs_hive_hook(command):
+    try:
+        parts = shlex.split(command, posix=(os.name != "nt"))
+    except ValueError:
+        return False
+    for index, part in enumerate(parts):
+        normalized = part.strip("\"'").replace("\\", "/").rstrip("/")
+        if normalized != "hive_hook.py" and not normalized.endswith("/hive_hook.py"):
+            continue
+        if index == 0:
+            return True
+        launcher = os.path.basename(parts[0].strip("\"'")).lower()
+        interpreter_args = parts[1:index]
+        if "python" in launcher and all(arg.startswith("-") for arg in interpreter_args):
+            return True
+    return False
+
+
 def main():
     claude = "--claude" in sys.argv
     CFG_PATH = CLAUDE_CFG if claude else DEVIN_CFG
@@ -39,7 +57,6 @@ def main():
     os.makedirs(os.path.dirname(CFG_PATH), exist_ok=True)
     if claude:
         hook_cmd += " --client=claude"
-    marker = "hive_hook.py"
     cfg = {}
     if os.path.exists(CFG_PATH):
         with open(CFG_PATH, encoding="utf-8") as f:
@@ -57,7 +74,7 @@ def main():
         arr = hooks.setdefault(event, [])
         existing = [
             h for entry in arr for h in entry.get("hooks", [])
-            if marker in h.get("command", "")
+            if command_runs_hive_hook(h.get("command", ""))
         ]
         if existing:
             changed = False
@@ -69,7 +86,7 @@ def main():
                     changed = True
             for entry in arr:
                 entry_hooks = entry.get("hooks", [])
-                sole_hive_hook = len(entry_hooks) == 1 and marker in entry_hooks[0].get("command", "")
+                sole_hive_hook = len(entry_hooks) == 1 and command_runs_hive_hook(entry_hooks[0].get("command", ""))
                 if not sole_hive_hook:
                     continue
                 if matcher:

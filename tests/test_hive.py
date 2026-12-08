@@ -42,7 +42,7 @@ class InstallerTests(unittest.TestCase):
             hook
             for entry in cfg.get("hooks", {}).get(event, [])
             for hook in entry.get("hooks", [])
-            if "hive_hook.py" in hook.get("command", "")
+            if install.command_runs_hive_hook(hook.get("command", ""))
         ]
 
     def test_devin_config_path_is_xdg_style_on_posix(self):
@@ -67,6 +67,32 @@ class InstallerTests(unittest.TestCase):
                     parts = shlex.split(hits[0]["command"])
                     self.assertEqual(parts[0], sys.executable)
                     self.assertTrue(parts[1].endswith("hive_hook.py"))
+
+    def test_install_does_not_rewrite_hook_that_only_mentions_hive_hook(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg_path = os.path.join(td, "devin", "config.json")
+            os.makedirs(os.path.dirname(cfg_path))
+            unrelated = "python other.py --log hive_hook.py"
+            with open(cfg_path, "w", encoding="utf-8") as f:
+                json.dump({
+                    "hooks": {
+                        "UserPromptSubmit": [
+                            {"hooks": [{"type": "command", "command": unrelated}]}
+                        ]
+                    }
+                }, f)
+
+            self.run_install(cfg_path)
+
+            with open(cfg_path, encoding="utf-8") as f:
+                cfg = json.load(f)
+            hooks = [
+                hook
+                for entry in cfg["hooks"]["UserPromptSubmit"]
+                for hook in entry.get("hooks", [])
+            ]
+            self.assertIn({"type": "command", "command": unrelated}, hooks)
+            self.assertEqual(len(self.hive_entries(cfg, "UserPromptSubmit")), 1)
 
     def test_install_refreshes_stale_hive_command_without_duplicating(self):
         with tempfile.TemporaryDirectory() as td:
