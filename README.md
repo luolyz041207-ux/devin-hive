@@ -17,6 +17,8 @@ Hive fixes this with a simple idea: **the state of your collaboration shouldn't 
        1        2        3         4
 ```
 
+![Hive demo — confirm once in window A, every window knows; pause freezes all hands mid-air](assets/demo.gif)
+
 ## What it does
 
 - **Confirm once, everywhere.** Confirm a fact or decision in one session. Every other open session — and every session you'll ever open — knows it on its very next turn. No re-opening, no re-pasting, no "please read this file first."

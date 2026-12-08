@@ -218,7 +218,7 @@ def handle_pretool(data, client):
     cfg = load_config()
     tool = data.get("tool_name") or ""
     sid = data.get("session_id") or "?"
-    if tool not in PROTECTED_TOOLS:
+    if tool.lower() not in PROTECTED_TOOLS:
         return  # read-only tools pass silently
     try:
         svc = StateService(DB, scopes=cfg["scopes"])
