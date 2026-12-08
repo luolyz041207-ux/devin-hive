@@ -72,7 +72,12 @@ class InstallerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             cfg_path = os.path.join(td, "devin", "config.json")
             os.makedirs(os.path.dirname(cfg_path))
-            legacy = "python C:/Users/Jane Doe/devin-hive/hive_hook.py"
+            spaced_dir = os.path.join(td, "hive copy")
+            os.makedirs(spaced_dir)
+            spaced_hook = os.path.join(spaced_dir, "hive_hook.py")
+            with open(spaced_hook, "w", encoding="utf-8") as f:
+                f.write("# placeholder")
+            legacy = "python " + spaced_hook
             with open(cfg_path, "w", encoding="utf-8") as f:
                 json.dump({
                     "hooks": {
@@ -95,7 +100,7 @@ class InstallerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             cfg_path = os.path.join(td, "devin", "config.json")
             os.makedirs(os.path.dirname(cfg_path))
-            unrelated = "python other.py --log hive_hook.py"
+            unrelated = "python /tools/other.py hive_hook.py"
             with open(cfg_path, "w", encoding="utf-8") as f:
                 json.dump({
                     "hooks": {

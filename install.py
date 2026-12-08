@@ -40,6 +40,9 @@ def command_runs_hive_hook(command):
         normalized = part.strip("\"'").replace("\\", "/").rstrip("/")
         if normalized != "hive_hook.py" and not normalized.endswith("/hive_hook.py"):
             continue
+        trailing_args = parts[index + 1:]
+        if trailing_args not in ([], ["--client=claude"]):
+            continue
         if index == 0:
             return True
         launcher = os.path.basename(parts[0].strip("\"'")).lower()
@@ -63,7 +66,9 @@ def command_runs_hive_hook(command):
     if "python" not in launcher or " --" in script or not script.lower().endswith("hive_hook.py"):
         return False
     first_segment = script.split(None, 1)[0].strip("\"'")
-    return "/" in first_segment or "\\" in first_segment
+    if "/" not in first_segment and "\\" not in first_segment:
+        return False
+    return os.path.isfile(script.strip("\"'"))
 
 
 def main():
