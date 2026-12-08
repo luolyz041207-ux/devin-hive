@@ -46,7 +46,24 @@ def command_runs_hive_hook(command):
         interpreter_args = parts[1:index]
         if "python" in launcher and all(arg.startswith("-") for arg in interpreter_args):
             return True
-    return False
+
+    # Legacy installs may contain an unquoted absolute path with spaces, which shlex
+    # splits into pieces. Only accept path-like script arguments here so unrelated
+    # commands like `python other.py hive_hook.py` are still left untouched.
+    legacy = command.strip()
+    suffix = " --client=claude"
+    if legacy.lower().endswith(suffix):
+        legacy = legacy[:-len(suffix)].rstrip()
+    try:
+        launcher, script = legacy.split(None, 1)
+    except ValueError:
+        return False
+    launcher = os.path.basename(launcher.strip("\"'")).lower()
+    script = script.strip()
+    if "python" not in launcher or " --" in script or not script.lower().endswith("hive_hook.py"):
+        return False
+    first_segment = script.split(None, 1)[0].strip("\"'")
+    return "/" in first_segment or "\\" in first_segment
 
 
 def main():

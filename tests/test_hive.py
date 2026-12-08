@@ -68,6 +68,29 @@ class InstallerTests(unittest.TestCase):
                     self.assertEqual(parts[0], sys.executable)
                     self.assertTrue(parts[1].endswith("hive_hook.py"))
 
+    def test_install_migrates_legacy_unquoted_spaced_hook_path(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg_path = os.path.join(td, "devin", "config.json")
+            os.makedirs(os.path.dirname(cfg_path))
+            legacy = "python C:/Users/Jane Doe/devin-hive/hive_hook.py"
+            with open(cfg_path, "w", encoding="utf-8") as f:
+                json.dump({
+                    "hooks": {
+                        "UserPromptSubmit": [
+                            {"hooks": [{"type": "command", "command": legacy, "timeout": 1}]}
+                        ]
+                    }
+                }, f)
+
+            self.run_install(cfg_path)
+
+            with open(cfg_path, encoding="utf-8") as f:
+                cfg = json.load(f)
+            hits = self.hive_entries(cfg, "UserPromptSubmit")
+            self.assertEqual(len(hits), 1)
+            self.assertNotEqual(hits[0]["command"], legacy)
+            self.assertEqual(hits[0]["timeout"], 8)
+
     def test_install_does_not_rewrite_hook_that_only_mentions_hive_hook(self):
         with tempfile.TemporaryDirectory() as td:
             cfg_path = os.path.join(td, "devin", "config.json")
