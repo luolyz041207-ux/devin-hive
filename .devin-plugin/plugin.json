@@ -1,0 +1,8 @@
+{
+  "name": "hive",
+  "version": "0.1.0",
+  "description": "One mind across all your Devin sessions \u2014 cross-session cognitive continuity with authoritative, versioned, user-confirmed state.",
+  "platforms": [
+    "local"
+  ]
+}

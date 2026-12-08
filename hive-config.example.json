@@ -1,0 +1,6 @@
+{
+  "identity": "",
+  "scope": "default",
+  "owner": "user",
+  "_comment": "identity: optional persona anchor injected every turn, e.g. 'You are Aria, the user's chief-of-staff.' Leave empty to inject cognition only. scope: separate cognition namespaces. owner: your display name in audit + confirmations."
+}
