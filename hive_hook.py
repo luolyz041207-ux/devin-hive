@@ -210,15 +210,22 @@ def block(client, reason):
         out({"decision": "block", "reason": reason})
 
 
-PROTECTED_TOOLS = {"exec", "write", "edit", "multiedit", "notebook_edit",  # Devin
-                   "Bash", "Write", "Edit", "MultiEdit", "NotebookEdit"}     # Claude Code
+PROTECTED_TOOLS = {
+    "exec", "write", "edit", "multiedit", "notebookedit",  # Devin / Claude Code
+    "localexec", "localwrite", "localedit", "localmultiedit", "localnotebookedit",
+    "bash",
+}
+
+
+def is_protected_tool(tool):
+    return tool.lower().replace("_", "") in PROTECTED_TOOLS
 
 
 def handle_pretool(data, client):
     cfg = load_config()
     tool = data.get("tool_name") or ""
     sid = data.get("session_id") or "?"
-    if tool.lower() not in PROTECTED_TOOLS:
+    if not is_protected_tool(tool):
         return  # read-only tools pass silently
     try:
         svc = StateService(DB, scopes=cfg["scopes"])

@@ -74,8 +74,8 @@ Requirements: Windows/macOS/Linux, Python 3.8+ stdlib only, Devin (CLI or Deskto
 ```bash
 git clone https://github.com/luolyz041207-ux/devin-hive.git
 cd devin-hive
-python install.py            # for Devin
-python install.py --claude   # for Claude Code  (yes, you can install both)
+python3 install.py            # for Devin (use python on Windows if needed)
+python3 install.py --claude   # for Claude Code  (yes, you can install both)
 ```
 
 `install.py` backs up your Devin `config.json`, then merges four lifecycle hooks (`UserPromptSubmit`, `SessionStart`, `PreToolUse`, `PostCompaction`) without touching any hooks you already have. Hooks take effect in **new** sessions. Uninstall anytime:
@@ -86,6 +86,14 @@ python uninstall.py --purge   # also delete the state db and logs
 ```
 
 Optional: copy `hive-config.example.json` to `hive-config.json` to set an identity anchor (e.g. a persona name), a scope name, and your display name.
+
+## Development
+
+Run the stdlib-only regression tests:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
 
 ## Usage
 
