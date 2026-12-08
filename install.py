@@ -68,7 +68,11 @@ def command_runs_hive_hook(command):
     first_segment = script.split(None, 1)[0].strip("\"'")
     if "/" not in first_segment and "\\" not in first_segment:
         return False
-    return os.path.isfile(script.strip("\"'"))
+    script_path = script.strip("\"'")
+    if os.path.isfile(script_path):
+        return True
+    normalized_path = script_path.replace("\\", "/").lower()
+    return normalized_path.endswith("/devin-hive/hive_hook.py")
 
 
 def main():

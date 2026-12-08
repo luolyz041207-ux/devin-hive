@@ -96,6 +96,29 @@ class InstallerTests(unittest.TestCase):
             self.assertNotEqual(hits[0]["command"], legacy)
             self.assertEqual(hits[0]["timeout"], 8)
 
+    def test_install_migrates_moved_checkout_with_spaced_hook_path(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg_path = os.path.join(td, "devin", "config.json")
+            os.makedirs(os.path.dirname(cfg_path))
+            missing_hook = os.path.join(td, "moved copy", "devin-hive", "hive_hook.py")
+            legacy = "python " + missing_hook
+            with open(cfg_path, "w", encoding="utf-8") as f:
+                json.dump({
+                    "hooks": {
+                        "UserPromptSubmit": [
+                            {"hooks": [{"type": "command", "command": legacy, "timeout": 1}]}
+                        ]
+                    }
+                }, f)
+
+            self.run_install(cfg_path)
+
+            with open(cfg_path, encoding="utf-8") as f:
+                cfg = json.load(f)
+            hits = self.hive_entries(cfg, "UserPromptSubmit")
+            self.assertEqual(len(hits), 1)
+            self.assertNotEqual(hits[0]["command"], legacy)
+
     def test_install_does_not_rewrite_hook_that_only_mentions_hive_hook(self):
         with tempfile.TemporaryDirectory() as td:
             cfg_path = os.path.join(td, "devin", "config.json")
