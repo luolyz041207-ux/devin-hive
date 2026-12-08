@@ -6,16 +6,29 @@ Usage:  python install.py
 import json, os, shutil, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CFG_PATH = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "devin", "config.json")
-EVENTS = {
+DEVIN_CFG = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "devin", "config.json")
+CLAUDE_CFG = os.path.join(os.path.expanduser("~"), ".claude", "settings.json")
+EVENTS_DEVIN = {
     "UserPromptSubmit": None,
     "SessionStart": None,
     "PreToolUse": "exec|write|edit|multiedit|notebook_edit",
     "PostCompaction": None,
 }
+EVENTS_CLAUDE = {
+    "UserPromptSubmit": None,
+    "SessionStart": None,
+    "PreToolUse": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+    "PostCompact": None,
+}
 
 def main():
+    claude = "--claude" in sys.argv
+    CFG_PATH = CLAUDE_CFG if claude else DEVIN_CFG
+    EVENTS = EVENTS_CLAUDE if claude else EVENTS_DEVIN
     hook_cmd = "python " + os.path.join(HERE, "hive_hook.py").replace(os.sep, "/")
+    if claude:
+        hook_cmd += " --client=claude"
+        os.makedirs(os.path.dirname(CFG_PATH), exist_ok=True)
     marker = "hive_hook.py"
     cfg = {}
     if os.path.exists(CFG_PATH):
@@ -49,7 +62,7 @@ def main():
     print("Done. Hooks take effect in NEW Devin sessions (existing ones keep their startup config).")
     print("Try it: open a new session and type:  hive confirm: fact|test|Hive is alive")
     print("Then open another new session and ask:  what did I confirm about test?")
-    print("Uninstall anytime: python uninstall.py")
+    print("Uninstall anytime: python uninstall.py" + (" --claude" if claude else ""))
 
 if __name__ == "__main__":
     main()

@@ -197,10 +197,24 @@ def handle_user_prompt(data):
         inject("UserPromptSubmit", "[HIVE WARNING] %s" % degraded)
 
 
-PROTECTED_TOOLS = {"exec", "write", "edit", "multiedit", "notebook_edit"}
+CLIENT = "devin"  # or "claude" — set via --client flag
 
 
-def handle_pretool(data):
+def block(client, reason):
+    """Emit a blocking decision in the client's native protocol."""
+    if client == "claude":
+        out({"hookSpecificOutput": {"hookEventName": "PreToolUse",
+                                    "permissionDecision": "deny",
+                                    "permissionDecisionReason": reason}})
+    else:
+        out({"decision": "block", "reason": reason})
+
+
+PROTECTED_TOOLS = {"exec", "write", "edit", "multiedit", "notebook_edit",  # Devin
+                   "Bash", "Write", "Edit", "MultiEdit", "NotebookEdit"}     # Claude Code
+
+
+def handle_pretool(data, client):
     cfg = load_config()
     tool = data.get("tool_name") or ""
     sid = data.get("session_id") or "?"
@@ -212,16 +226,14 @@ def handle_pretool(data):
         svc.close()
     except Exception as exc:
         # State unreachable: per design — never approve external actions from cache.
-        out({"decision": "block",
-             "reason": "Hive state unreachable (%s): cannot confirm latest decisions; "
-                       "write actions suspended. Read-only work unaffected." % exc})
+        block(client, "Hive state unreachable (%s): cannot confirm latest decisions; "
+              "write actions suspended. Read-only work unaffected." % exc)
         audit({"at": time.time(), "event": "PreToolUse-block-lost", "sid": sid, "tool": tool})
         return
     if pause.get("active"):
-        out({"decision": "block",
-             "reason": "HIVE PAUSED (v%s): the owner has frozen protected actions. You may continue "
-                       "local preparation / read-only work; retry after the owner says 'hive resume'."
-                       % pause.get("version", 0)})
+        block(client, "HIVE PAUSED (v%s): the owner has frozen protected actions. You may continue "
+              "local preparation / read-only work; retry after the owner says 'hive resume'."
+              % pause.get("version", 0))
         audit({"at": time.time(), "event": "PreToolUse-block-paused", "sid": sid, "tool": tool})
 
 
@@ -238,6 +250,9 @@ def handle_post_compaction(data):
 
 
 def main():
+    global CLIENT
+    if "--client=claude" in sys.argv:
+        CLIENT = "claude"
     try:
         sys.stdin.reconfigure(encoding="utf-8")
         sys.stdout.reconfigure(encoding="utf-8")
@@ -253,8 +268,8 @@ def main():
     if event == "UserPromptSubmit":
         handle_user_prompt(data)
     elif event == "PreToolUse":
-        handle_pretool(data)
-    elif event == "PostCompaction":
+        handle_pretool(data, CLIENT)
+    elif event in ("PostCompaction", "PostCompact"):  # Devin / Claude Code naming
         handle_post_compaction(data)
     elif event in ("SessionStart", "Stop", "SessionEnd"):
         audit({"at": time.time(), "event": event, "sid": data.get("session_id"),

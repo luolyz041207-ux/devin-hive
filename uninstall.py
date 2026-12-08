@@ -6,9 +6,11 @@ Usage:  python uninstall.py [--purge]
 import json, os, shutil, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CFG_PATH = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "devin", "config.json")
+DEVIN_CFG = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "devin", "config.json")
+CLAUDE_CFG = os.path.join(os.path.expanduser("~"), ".claude", "settings.json")
 
 def main():
+    CFG_PATH = CLAUDE_CFG if "--claude" in sys.argv else DEVIN_CFG
     marker = "hive_hook.py"
     if not os.path.exists(CFG_PATH):
         print("no config found — nothing to do")

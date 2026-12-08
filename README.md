@@ -1,4 +1,6 @@
-# Hive — one mind across all your Devin sessions
+# Hive — one mind across all your AI sessions
+
+**Works with Devin (CLI + Desktop) and Claude Code.** One authoritative memory, every window.
 
 **You have twenty Devin windows open. Why do you have twenty strangers?**
 
@@ -65,12 +67,13 @@ Memory tools record *what the model noticed*. Hive records *what you confirmed*.
 
 ## Install
 
-Requirements: Windows/macOS/Linux, Python 3.8+ stdlib only, Devin (CLI or Desktop). No pip, no npm, no network, no telemetry.
+Requirements: Windows/macOS/Linux, Python 3.8+ stdlib only, Devin (CLI or Desktop) and/or Claude Code. No pip, no npm, no network, no telemetry.
 
 ```bash
 git clone https://github.com/luolyz041207-ux/devin-hive.git
 cd devin-hive
-python install.py
+python install.py            # for Devin
+python install.py --claude   # for Claude Code  (yes, you can install both)
 ```
 
 `install.py` backs up your Devin `config.json`, then merges four lifecycle hooks (`UserPromptSubmit`, `SessionStart`, `PreToolUse`, `PostCompaction`) without touching any hooks you already have. Hooks take effect in **new** sessions. Uninstall anytime:
@@ -107,7 +110,7 @@ A lifecycle hook script registered in your Devin user config — official hooks 
 
 ## Honest limitations
 
-- Fully verified on Devin CLI + Desktop (real two-window acceptance tests, race orders pinned with synchronization barriers — not sleeps). Other clients need adapters; the core store is client-agnostic by design, but adapters don't exist yet and we won't pretend they do.
+- Verified on Devin CLI + Desktop with real two-window acceptance tests (race orders pinned with synchronization barriers — not sleeps). Claude Code supported via its native hooks protocol (`permissionDecision`, `PostCompact`, PascalCase tool names); both clients can share one hive — install both and your Devin and Claude sessions literally read the same mind.
 - Plugin/hook execution is officially *best-effort, fail-open*: if the hook process dies, sessions continue without injection. The pause gate is a strong guardrail, **not a security boundary**.
 - Single-user, single-machine. This is a personal cognition layer, not a team sync tool.
 - Alpha. Battle-tested in one real deployment, but young. Issues welcome.
