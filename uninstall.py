@@ -6,7 +6,11 @@ Usage:  python uninstall.py [--purge]
 import json, os, shutil, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEVIN_CFG = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "devin", "config.json")
+if os.name == "nt":
+    DEVIN_BASE = os.environ.get("APPDATA", os.path.expanduser("~"))
+else:
+    DEVIN_BASE = os.path.join(os.path.expanduser("~"), ".config")
+DEVIN_CFG = os.path.join(DEVIN_BASE, "devin", "config.json")
 CLAUDE_CFG = os.path.join(os.path.expanduser("~"), ".claude", "settings.json")
 
 def main():
